@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pasta Perfetta</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a1208;
+    --surface: #241a0d;
+    --surface2: #2e2110;
+    --gold: #d4933a;
+    --gold-light: #f0b865;
+    --gold-dim: rgba(212,147,58,0.15);
+    --cream: #f5ead8;
+    --cream-dim: rgba(245,234,216,0.6);
+    --red: #c0392b;
+    --green: #27ae60;
+    --text: #f5ead8;
+    --text-dim: rgba(245,234,216,0.55);
+    --border: rgba(212,147,58,0.2);
+    --shadow: 0 8px 40px rgba(0,0,0,0.6);
+    --radius: 20px;
+    --transition: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    background:
+      radial-gradient(ellipse at 20% 10%, rgba(212,147,58,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 90%, rgba(192,57,43,0.05) 0%, transparent 60%),
+      var(--bg);
+  }
+
+  /* ─── GRAIN OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    width: 100%;
+    text-align: center;
+    padding: 36px 20px 0;
+    position: relative;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    color: var(--gold-light);
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+
+  .logo-sub {
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-top: 6px;
+    font-weight: 400;
+  }
+
+  .divider {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 16px auto 0;
+  }
+
+  /* ─── MAIN CARD ─── */
+  #app {
+    width: 100%;
+    max-width: 480px;
+    padding: 20px 16px 40px;
+    position: relative;
+  }
+
+  .screen {
+    display: none;
+    animation: fadeUp 0.5s var(--transition) forwards;
+  }
+  .screen.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 32px 28px;
+    box-shadow: var(--shadow), inset 0 1px 0 rgba(212,147,58,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+    opacity: 0.4;
+  }
+
+  /* ─── STEP INDICATOR ─── */
+  .step-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 28px;
+    justify-content: center;
+  }
+
+  .step-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: all 0.4s;
+  }
+  .step-dot.done { background: var(--gold); }
+  .step-dot.active {
+    background: var(--gold-light);
+    box-shadow: 0 0 8px var(--gold);
+    transform: scale(1.3);
+  }
+
+  /* ─── ICON ─── */
+  .icon-wrap {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: var(--gold-dim);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.4rem;
+    margin: 0 auto 24px;
+    position: relative;
+  }
+
+  .icon-wrap.pulse {
+    animation: iconPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes iconPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(212,147,58,0.3); }
+    50% { box-shadow: 0 0 0 16px rgba(212,147,58,0); }
+  }
+
+  /* ─── TYPOGRAPHY ─── */
+  .title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 4vw, 1.8rem);
+    color: var(--cream);
+    text-align: center;
+    line-height: 1.3;
+    margin-bottom: 10px;
+  }
+
+  .subtitle {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    text-align: center;
+    line-height: 1.6;
+    margin-bottom: 28px;
+  }
+
+  /* ─── CHOICE BUTTONS ─── */
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 8px;
+  }
+
+  .choice-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    cursor: pointer;
+    transition: all 0.25s var(--transition);
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 400;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .choice-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(212,147,58,0.08), transparent);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .choice-btn:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.4); }
+  .choice-btn:hover::before { opacity: 1; }
+  .choice-btn:active { transform: translateY(0); }
+
+  .choice-icon { font-size: 1.8rem; flex-shrink: 0; }
+  .choice-label { font-size: 1.05rem; font-weight: 500; }
+  .choice-desc { font-size: 0.8rem; color: var(--text-dim); margin-top: 2px; }
+  .choice-arrow { margin-left: auto; opacity: 0.4; font-size: 1.2rem; }
+
+  /* ─── TIMER ─── */
+  .timer-container {
+    position: relative;
+    width: 180px; height: 180px;
+    margin: 0 auto 28px;
+  }
+
+  .timer-svg {
+    width: 180px; height: 180px;
+    transform: rotate(-90deg);
+  }
+
+  .timer-track {
+    fill: none;
+    stroke: rgba(212,147,58,0.12);
+    stroke-width: 6;
+  }
+
+  .timer-progress {
+    fill: none;
+    stroke: url(#timerGrad);
+    stroke-width: 6;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear;
+  }
+
+  .timer-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .timer-digits {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.6rem;
+    color: var(--cream);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .timer-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* ─── WATER BUBBLES ─── */
+  .bubbles-wrap {
+    position: relative;
+    height: 60px;
+    overflow: hidden;
+    margin: 16px 0;
+    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(0,120,180,0.08), rgba(0,80,160,0.12));
+    border: 1px solid rgba(0,120,200,0.15);
+  }
+
+  .bubble {
+    position: absolute;
+    bottom: -10px;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(0,170,255,0.3);
+    border: 1px solid rgba(0,200,255,0.4);
+    animation: rise linear infinite;
+  }
+
+  @keyframes rise {
+    to { transform: translateY(-80px); opacity: 0; }
+  }
+
+  /* ─── PROGRESS BAR ─── */
+  .progress-bar-wrap {
+    background: rgba(212,147,58,0.1);
+    border-radius: 100px;
+    height: 6px;
+    overflow: hidden;
+    margin: 20px 0;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 100px;
+    transition: width 1s linear;
+    box-shadow: 0 0 10px var(--gold);
+  }
+
+  /* ─── PRIMARY BUTTON ─── */
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, var(--gold), #c47d28);
+    border: none;
+    border-radius: 14px;
+    padding: 18px 28px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: #1a1208;
+    cursor: pointer;
+    transition: all 0.25s var(--transition);
+    letter-spacing: 0.02em;
+    box-shadow: 0 4px 20px rgba(212,147,58,0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(212,147,58,0.4); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ─── ALERT ─── */
+  .alert {
+    background: rgba(212,147,58,0.12);
+    border: 1px solid rgba(212,147,58,0.4);
+    border-radius: 12px;
+    padding: 16px 20px;
+    font-size: 0.9rem;
+    color: var(--gold-light);
+    text-align: center;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+    animation: alertPop 0.4s var(--transition);
+  }
+
+  @keyframes alertPop {
+    from { transform: scale(0.9); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+
+  /* ─── NOTIFY (done stage) ─── */
+  .notify-ring {
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(39,174,96,0.2), rgba(39,174,96,0.05));
+    border: 2px solid var(--green);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.8rem;
+    margin: 0 auto 24px;
+    animation: ringPop 0.5s var(--transition);
+    box-shadow: 0 0 30px rgba(39,174,96,0.3);
+  }
+
+  @keyframes ringPop {
+    0% { transform: scale(0.5); opacity: 0; }
+    70% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ─── FINAL SCREEN ─── */
+  .final-message {
+    background: linear-gradient(135deg, rgba(212,147,58,0.1), rgba(192,57,43,0.06));
+    border: 1px solid rgba(212,147,58,0.3);
+    border-radius: 16px;
+    padding: 28px 24px;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .final-emoji { font-size: 3.5rem; margin-bottom: 16px; }
+
+  .tip-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--gold-dim);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 10px 20px;
+    font-size: 0.85rem;
+    color: var(--gold-light);
+    margin-top: 16px;
+  }
+
+  /* ─── STEP PHASE LABEL ─── */
+  .phase-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 6px;
+    font-weight: 500;
+  }
+
+  /* ─── CONFETTI ─── */
+  .confetti-piece {
+    position: fixed;
+    width: 8px; height: 8px;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  @keyframes confettiFall {
+    0%   { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 360px) {
+    .card { padding: 24px 18px; }
+    .timer-container { width: 160px; height: 160px; }
+    .timer-svg { width: 160px; height: 160px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Pasta Perfetta</div>
+  <div class="logo-sub">Asistente de cocción</div>
+  <div class="divider"></div>
+</div>
+
+<div id="app">
+
+  <!-- STEP 0: CHOICE -->
+  <div class="screen active" id="screen-0">
+    <div class="card">
+      <div class="step-indicator">
+        <div class="step-dot active" id="dot-0"></div>
+        <div class="step-dot" id="dot-1"></div>
+        <div class="step-dot" id="dot-2"></div>
+        <div class="step-dot" id="dot-3"></div>
+        <div class="step-dot" id="dot-4"></div>
+        <div class="step-dot" id="dot-5"></div>
+      </div>
+      <div class="icon-wrap">🫕</div>
+      <div class="title">¿Cómo vas a calentar el agua?</div>
+      <div class="subtitle">Esto nos ayuda a estimar el tiempo de hervor correctamente.</div>
+      <div class="choices">
+        <button class="choice-btn" onclick="startBoiling('cold')">
+          <span class="choice-icon">🚿</span>
+          <div>
+            <div class="choice-label">Agua fría</div>
+            <div class="choice-desc">Desde la canilla — aprox. 10 min</div>
+          </div>
+          <span class="choice-arrow">›</span>
+        </button>
+        <button class="choice-btn" onclick="startBoiling('hot')">
+          <span class="choice-icon">⚡</span>
+          <div>
+            <div class="choice-label">Agua caliente</div>
+            <div class="choice-desc">Con pava eléctrica — aprox. 3 min</div>
+          </div>
+          <span class="choice-arrow">›</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 1: BOILING TIMER -->
+  <div class="screen" id="screen-1">
+    <div class="card">
+      <div class="step-indicator">
+        <div class="step-dot done" id="dot2-0"></div>
+        <div class="step-dot active" id="dot2-1"></div>
+        <div class="step-dot" id="dot2-2"></div>
+        <div class="step-dot" id="dot2-3"></div>
+        <div class="step-dot" id="dot2-4"></div>
+        <div class="step-dot" id="dot2-5"></div>
+      </div>
+      <div class="phase-label">Paso 1 — Hervor</div>
+      <div class="title" id="boil-title">Esperando que el agua hierva</div>
+
+      <div class="timer-container">
+        <svg class="timer-svg" viewBox="0 0 180 180">
+          <defs>
+            <linearGradient id="timerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#d4933a"/>
+              <stop offset="100%" style="stop-color:#f0b865"/>
+            </linearGradient>
+          </defs>
+          <circle class="timer-track" cx="90" cy="90" r="80"/>
+          <circle class="timer-progress" id="timer-circle" cx="90" cy="90" r="80"
+            stroke-dasharray="502"
+            stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-center">
+          <div class="timer-digits" id="boil-time">--:--</div>
+          <div class="timer-label">restante</div>
+        </div>
+      </div>
+
+      <div class="bubbles-wrap" id="bubbles-container"></div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="boil-progress" style="width:100%"></div>
+      </div>
+      <div class="subtitle" id="boil-status">Poniendo el agua en la hornalla...</div>
+    </div>
+  </div>
+
+  <!-- STEP 2: ADD PASTA -->
+  <div class="screen" id="screen-2">
+    <div class="card">
+      <div class="step-indicator">
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot active"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+      </div>
+      <div class="phase-label">Paso 2 — ¡Listo!</div>
+      <div class="notify-ring">💧</div>
+      <div class="title">El agua está lista</div>
+      <div class="subtitle">Agregá los fideos ahora. Podés también poner un poco de sal en este momento si querés.</div>
+      <button class="btn-primary" onclick="addedPasta()">
+        <span>🍝</span> Ya puse los fideos
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 3: SALT TIMER -->
+  <div class="screen" id="screen-3">
+    <div class="card">
+      <div class="step-indicator">
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot active"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+      </div>
+      <div class="phase-label">Paso 3 — Sal</div>
+      <div class="title">Esperá para agregar la sal...</div>
+
+      <div class="timer-container">
+        <svg class="timer-svg" viewBox="0 0 180 180">
+          <defs>
+            <linearGradient id="timerGrad2" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#5b8ef0"/>
+              <stop offset="100%" style="stop-color:#8fb8ff"/>
+            </linearGradient>
+          </defs>
+          <circle class="timer-track" cx="90" cy="90" r="80"/>
+          <circle class="timer-progress" id="salt-circle" cx="90" cy="90" r="80"
+            stroke="url(#timerGrad2)"
+            stroke-dasharray="502"
+            stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-center">
+          <div class="timer-digits" id="salt-time">1:00</div>
+          <div class="timer-label">restante</div>
+        </div>
+      </div>
+      <div class="subtitle">Los fideos necesitan un minuto antes de agregar la sal para que no se peguen entre sí.</div>
+    </div>
+  </div>
+
+  <!-- STEP 4: ADD SALT -->
+  <div class="screen" id="screen-4">
+    <div class="card">
+      <div class="step-indicator">
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot active"></div>
+        <div class="step-dot"></div>
+      </div>
+      <div class="phase-label">Paso 4 — Sal</div>
+      <div class="notify-ring">🧂</div>
+      <div class="title">Es momento de agregar la sal</div>
+      <div class="subtitle">Agregá sal generosamente. El agua debe saber "a mar" para que la pasta tenga sabor.</div>
+      <button class="btn-primary" onclick="startCooking()">
+        <span>✅</span> Ya agregué la sal
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 5: COOKING TIMER -->
+  <div class="screen" id="screen-5">
+    <div class="card">
+      <div class="step-indicator">
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot active"></div>
+      </div>
+      <div class="phase-label">Paso 5 — Cocción</div>
+      <div class="title">Cocinando los fideos...</div>
+
+      <div class="timer-container">
+        <svg class="timer-svg" viewBox="0 0 180 180">
+          <defs>
+            <linearGradient id="timerGrad3" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#c0392b"/>
+              <stop offset="100%" style="stop-color:#e74c3c"/>
+            </linearGradient>
+          </defs>
+          <circle class="timer-track" cx="90" cy="90" r="80"/>
+          <circle class="timer-progress" id="cook-circle" cx="90" cy="90" r="80"
+            stroke="url(#timerGrad3)"
+            stroke-dasharray="502"
+            stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-center">
+          <div class="timer-digits" id="cook-time">--:--</div>
+          <div class="timer-label">restante</div>
+        </div>
+      </div>
+
+      <div class="bubbles-wrap" id="bubbles-cook"></div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="cook-progress" style="width:100%"></div>
+      </div>
+      <div class="subtitle">Revolvé de vez en cuando para que no se peguen. ¡Ya casi!</div>
+    </div>
+  </div>
+
+  <!-- STEP 6: DRAIN -->
+  <div class="screen" id="screen-6">
+    <div class="card">
+      <div class="step-indicator">
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+      </div>
+      <div class="phase-label">Paso 6 — ¡A punto!</div>
+      <div class="notify-ring">🍜</div>
+      <div class="title">Los fideos deberían estar listos</div>
+      <div class="subtitle">Probá uno. Si están al dente, es momento de colarlos.</div>
+      <button class="btn-primary" onclick="drained()">
+        <span>🫙</span> Ya los colé
+      </button>
+    </div>
+  </div>
+
+  <!-- STEP 7: FINAL -->
+  <div class="screen" id="screen-7">
+    <div class="card">
+      <div class="step-indicator">
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+      </div>
+      <div class="final-message">
+        <div class="final-emoji">🎉</div>
+        <div class="title" style="margin-bottom:12px">¡Pasta perfecta!</div>
+        <div class="subtitle" style="margin-bottom:0">Tus fideos están listos para disfrutar.</div>
+        <div class="tip-badge">
+          🫒 No te olvides de agregar aceite o manteca
+        </div>
+      </div>
+      <div class="alert" style="margin-bottom:20px">
+        <span>💡</span>
+        Tip: mezclalos rápido para que el aceite cubra todo y no se peguen.
+      </div>
+      <button class="btn-primary" onclick="resetApp()">
+        <span>🔄</span> Cocinar de nuevo
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<!-- AUDIO CONTEXT for beeps -->
+<script>
+// ─── CONFIG ───────────────────────────────────────────────
+const CONFIG = {
+  coldWaterMinutes: 10,
+  hotWaterMinutes: 3,
+  saltMinutes: 1,
+  cookingMinutes: 9
+};
+
+// ─── STATE ────────────────────────────────────────────────
+let activeTimer = null;
+let timerSeconds = 0;
+let timerTotal = 0;
+let currentStep = 0;
+
+// ─── AUDIO ────────────────────────────────────────────────
+let audioCtx = null;
+
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+
+function playBeep(freq = 880, duration = 0.15, volume = 0.3, type = 'sine') {
+  try {
+    const ctx = getAudio();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = freq;
+    osc.type = type;
+    gain.gain.setValueAtTime(volume, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + duration);
+  } catch(e) {}
+}
+
+function playDoneSound() {
+  [440, 550, 660, 880].forEach((f, i) => setTimeout(() => playBeep(f, 0.3, 0.25), i * 120));
+}
+
+function playClickSound() {
+  playBeep(660, 0.08, 0.15);
+}
+
+// ─── BUBBLES ──────────────────────────────────────────────
+function createBubbles(containerId, count = 12) {
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  c.innerHTML = '';
+  for (let i = 0; i < count; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = 5 + Math.random() * 10;
+    b.style.cssText = `
+      left: ${Math.random() * 95}%;
+      width: ${size}px; height: ${size}px;
+      animation-duration: ${1.5 + Math.random() * 2.5}s;
+      animation-delay: ${Math.random() * 2}s;
+      opacity: ${0.3 + Math.random() * 0.5};
+    `;
+    c.appendChild(b);
+  }
+}
+
+// ─── FORMAT TIME ──────────────────────────────────────────
+function fmt(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${m}:${String(sec).padStart(2,'0')}`;
+}
+
+// ─── CIRCLE PROGRESS ──────────────────────────────────────
+function setCircle(id, ratio) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const circ = 502;
+  el.style.strokeDashoffset = circ * (1 - Math.max(0, Math.min(1, ratio)));
+}
+
+// ─── SHOW SCREEN ──────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('screen-' + id);
+  if (el) el.classList.add('active');
+  currentStep = id;
+}
+
+// ─── CONFETTI ─────────────────────────────────────────────
+function fireConfetti() {
+  const colors = ['#d4933a','#f0b865','#c0392b','#27ae60','#f5ead8','#5b8ef0'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const p = document.createElement('div');
+      p.className = 'confetti-piece';
+      p.style.cssText = `
+        left: ${Math.random() * 100}vw;
+        background: ${colors[Math.floor(Math.random() * colors.length)]};
+        width: ${6 + Math.random() * 8}px;
+        height: ${6 + Math.random() * 8}px;
+        border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+        animation-duration: ${2 + Math.random() * 2}s;
+        animation-delay: 0s;
+      `;
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 4000);
+    }, i * 30);
+  }
+}
+
+// ─── VIBRATE ──────────────────────────────────────────────
+function vibrate(pattern = [200, 100, 200]) {
+  if (navigator.vibrate) navigator.vibrate(pattern);
+}
+
+// ─── START TIMER ──────────────────────────────────────────
+function startTimer(seconds, displayId, circleId, progressId, onDone, statusId) {
+  clearInterval(activeTimer);
+  timerSeconds = seconds;
+  timerTotal = seconds;
+
+  function tick() {
+    const ratio = timerSeconds / timerTotal;
+    const el = document.getElementById(displayId);
+    if (el) el.textContent = fmt(timerSeconds);
+    setCircle(circleId, ratio);
+    if (progressId) {
+      const pb = document.getElementById(progressId);
+      if (pb) pb.style.width = (ratio * 100) + '%';
+    }
+    if (statusId) {
+      const sb = document.getElementById(statusId);
+      if (sb && timerSeconds <= 30 && timerSeconds > 0) {
+        sb.textContent = '¡Casi listo! ⏳';
+      }
+    }
+    if (timerSeconds <= 0) {
+      clearInterval(activeTimer);
+      onDone();
+      return;
+    }
+    timerSeconds--;
+  }
+
+  tick();
+  activeTimer = setInterval(tick, 1000);
+}
+
+// ─── FLOW FUNCTIONS ───────────────────────────────────────
+
+function startBoiling(type) {
+  playClickSound();
+  const mins = type === 'cold' ? CONFIG.coldWaterMinutes : CONFIG.hotWaterMinutes;
+  const title = type === 'cold'
+    ? 'Esperando que el agua hierva'
+    : 'Esperando que el agua rompa el hervor';
+
+  document.getElementById('boil-title').textContent = title;
+  showScreen(1);
+  createBubbles('bubbles-container', 14);
+
+  startTimer(
+    mins * 60,
+    'boil-time',
+    'timer-circle',
+    'boil-progress',
+    () => {
+      playDoneSound();
+      vibrate([300, 150, 300]);
+      showScreen(2);
+    },
+    'boil-status'
+  );
+}
+
+function addedPasta() {
+  playClickSound();
+  showScreen(3);
+  startTimer(
+    CONFIG.saltMinutes * 60,
+    'salt-time',
+    'salt-circle',
+    null,
+    () => {
+      playDoneSound();
+      vibrate([200, 100, 200]);
+      showScreen(4);
+    }
+  );
+}
+
+function startCooking() {
+  playClickSound();
+  showScreen(5);
+  createBubbles('bubbles-cook', 18);
+  startTimer(
+    CONFIG.cookingMinutes * 60,
+    'cook-time',
+    'cook-circle',
+    'cook-progress',
+    () => {
+      playDoneSound();
+      vibrate([400, 100, 400, 100, 400]);
+      showScreen(6);
+    }
+  );
+}
+
+function drained() {
+  playClickSound();
+  clearInterval(activeTimer);
+  fireConfetti();
+  playDoneSound();
+  setTimeout(() => showScreen(7), 100);
+}
+
+function resetApp() {
+  playClickSound();
+  clearInterval(activeTimer);
+  audioCtx = null;
+  showScreen(0);
+}
+
+// Init bubbles on load for cooking screen (pre-warm)
+document.addEventListener('DOMContentLoaded', () => {
+  createBubbles('bubbles-container', 0);
+});
+</script>
+</body>
+</html>
